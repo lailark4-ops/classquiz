@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Bahasa Inggris SMP - Fun Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Fredoka', sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a18cd1);
+      display:flex; justify-content:center; align-items:center;
+      min-height:100vh;
+    }
+
+    .container {
+      background:#fff;
+      width:95%; max-width:1150px;
+      height: auto;
+      padding:30px;
+      border-radius:25px;
+      box-shadow:0 15px 40px rgba(0,0,0,0.2);
+      text-align:center;
+      font-size: 30px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    h1 { color:#ff6f61; margin-bottom:15px; }
+
+    input {
+      padding:12px;
+      width:80%;
+      border-radius:15px;
+      border:2px solid #ff9a9e;
+      margin:15px 0;
+      text-align:center;
+      font-size:24px;
+    }
+
+    button {
+      padding:12px 20px;
+      border:none;
+      border-radius:15px;
+      background:#ff7675;
+      color:white;
+      cursor:pointer;
+      font-size:24px;
+      transition:0.3s;
+    }
+
+    button:hover { transform:scale(1.05); }
+
+    .hidden { display:none; }
+
+    .progress { height:10px; background:#eee; border-radius:10px; margin:15px 0; overflow:hidden; }
+    .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#43e97b,#38f9d7); transition:0.3s; }
+
+    .timer { font-weight:bold; color:#6a11cb; font-size: 24px; }
+    .question { font-size:28px; margin:20px 0; }
+
+    .options button {
+      width:100%;
+      margin:8px 0;
+      background:#ffeaa7;
+      color:#333;
+    }
+
+    .options button:hover { background:#74b9ff; color:white; }
+
+    /* SALAH */
+    .wrong-animation {
+      animation: shake 0.4s;
+      background:#ffcccc !important;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-6px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* BENAR */
+    .correct-animation {
+      animation: bounce 0.5s;
+      background:#55efc4 !important;
+      color:#000 !important;
+    }
+
+    @keyframes bounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.1); }
+      60% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    .alert {
+      font-weight:bold;
+      margin-top:10px;
+      animation: fadeIn 0.3s;
+      font-size:28px;
+    }
+
+    .alert-wrong { color:#e74c3c; }
+    .alert-correct { color:#00b894; }
+
+    @keyframes fadeIn {
+      from { opacity:0; }
+      to { opacity:1; }
+    }
+
+    .result { margin-top:20px; font-size:18px; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HOME PAGE -->
+  <div id="home">
+    <h1>🌈 Fun English Quiz 🎉</h1>
+    <p>Type your name here!</p>
+    <input type="text" id="playerName" placeholder="type your name here">
+    <br>
+    <button onclick="startQuiz()">Start</button>
+  </div>
+
+<!-- MATERIAL PAGE -->
+<div id="material" class="hidden">
+
+  <h1>📖 Recount Text</h1>
+  <p style="font-size:25px; font-weight:bold; text-align:center;">
+    Take a moment to read the text carefully before starting the quiz.
+    </p>
+
+  <p style="font-size:22px;">
+    Last Sunday, I went to the zoo with my friends. We were very excited because we wanted to see many animals.
+
+    We arrived at the zoo at nine in the morning. First, we visited the bird park. We saw many beautiful birds flying around the park.
+    
+    After that, we went to the elephant area. The elephants were very big and interesting. Then we saw lions and monkeys. The monkeys were climbing trees and playing with each other.
+    
+    At noon, we had lunch at a restaurant inside the zoo. The food was delicious and we talked about the animals we saw.
+    
+    After lunch, we walked around the zoo again and took many pictures together.
+    
+    It was a very fun trip and I felt very happy.
+  </p>
+
+  <br>
+
+  <button onclick="startRealQuiz()">Start Quiz</button>
+
+</div>
+
+  <!-- QUIZ PAGE -->
+  <div id="quiz" class="hidden">
+    <h1>English Quiz</h1>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="timer">⏱ Time Left: <span id="time">20</span>s</div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div id="alert"></div>
+    <div class="result" id="result"></div>
+  </div>
+
+</div>
+
+<audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+<audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-buzz-950.mp3"></audio>
+
+<script>
+const quizData = [
+
+  // MULTIPLE CHOICE
+  { question:"1. When did the writer go to the zoo?", options:["Last Saturday","Last Sunday","Last Monday","Last Friday"], answer:"Last Sunday" },
+  { question:"2. What time did they arrive at the zoo?", options:["08.00","09.00","10.00","11.00"], answer:"09.00" },
+  { question:"3. What animals did they see first?", options:["Lions","Monkeys","Birds","Elephants"], answer:"Birds" },
+  { question:"4. Where did they have lunch?", options:["At home","At a restaurant in the zoo","At school","At the park"], answer:"At a restaurant in the zoo" },
+  { question:"5. How did the writer feel about the trip?", options:["Bored","Tired","Happy","Angry"], answer:"Happy" },
+
+  // TRUE / FALSE
+  { question:"6. The writer went to the zoo with friends.", options:["True","False"], answer:"True" },
+  { question:"7. They arrived at the zoo at nine in the morning.", options:["True","False"], answer:"True" },
+  { question:"8. They visited the elephant area after the bird park.", options:["True","False"], answer:"True" },
+  { question:"9. They had lunch outside the zoo.", options:["True","False"], answer:"False" },
+  { question:"10. The writer enjoyed the trip.", options:["True","False"], answer:"True" },
+
+  // MATCHING
+  { question:"11. Which description matches Birds?", options:["Tall animals with long necks","Animals that can fly","Large animals with trunks","Animals that like climbing trees"], answer:"Animals that can fly" },
+  { question:"12. Which description matches Elephants?", options:["Animals that can fly","Large animals with trunks","Animals that like climbing trees","Strong animals known as the king of the jungle"], answer:"Large animals with trunks" },
+  { question:"13. Which description matches Lions?", options:["Tall animals with long necks","Animals that like climbing trees","Strong animals known as the king of the jungle","Animals that can fly"], answer:"Strong animals known as the king of the jungle" },
+  { question:"14. Which description matches Monkeys?", options:["Animals that like climbing trees","Tall animals with long necks","Large animals with trunks","Animals that can fly"], answer:"Animals that like climbing trees" },
+  { question:"15. Which description matches Giraffes?", options:["Tall animals with long necks","Animals that can fly","Large animals with trunks","Strong animals known as the king of the jungle"], answer:"Tall animals with long necks" },
+
+];
+
+let currentQuestion=0, score=0, timeLeft=10, timer, player="";
+
+const home=document.getElementById("home");
+const quiz=document.getElementById("quiz");
+const questionEl=document.getElementById("question");
+const optionsEl=document.getElementById("options");
+const resultEl=document.getElementById("result");
+const progressBar=document.getElementById("progressBar");
+const timeEl=document.getElementById("time");
+const alertBox=document.getElementById("alert");
+
+const correctSound=document.getElementById("correctSound");
+const wrongSound=document.getElementById("wrongSound");
+
+function startQuiz(){
+  player=document.getElementById("playerName").value.trim();
+  if(player===""){
+    alert("Isi nama dulu ya 😊");
+    return;
+  }
+
+  home.classList.add("hidden");
+  document.getElementById("material").classList.remove("hidden");
+}
+function startRealQuiz(){
+  document.getElementById("material").classList.add("hidden");
+  quiz.classList.remove("hidden");
+  loadQuestion();
+}
+
+function startTimer(){
+  timeLeft=20;
+  timeEl.textContent=timeLeft;
+  timer=setInterval(()=>{
+    timeLeft--;
+    timeEl.textContent=timeLeft;
+    if(timeLeft===0){ clearInterval(timer); nextQuestion(); }
+  },1000);
+}
+
+function loadQuestion(){
+  const data=quizData[currentQuestion];
+  questionEl.textContent=data.question;
+  optionsEl.innerHTML="";
+  alertBox.innerHTML="";
+
+  data.options.forEach(option=>{
+    const btn=document.createElement("button");
+    btn.textContent=option;
+    btn.onclick=()=>checkAnswer(option,btn);
+    optionsEl.appendChild(btn);
+  });
+
+  progressBar.style.width=(currentQuestion/quizData.length)*100+"%";
+  startTimer();
+}
+
+function checkAnswer(selected,button){
+  clearInterval(timer);
+
+  if(selected===quizData[currentQuestion].answer){
+    score++;
+    correctSound.play();
+    button.classList.add("correct-animation");
+    alertBox.innerHTML="<div class='alert alert-correct'>✅ Correct!GOODJOB 🎉</div>";
+  }else{
+    wrongSound.play();
+    button.classList.add("wrong-animation");
+    alertBox.innerHTML="<div class='alert alert-wrong'>❌ Wrong </div>";
+  }
+
+  setTimeout(nextQuestion,1000);
+}
+
+function nextQuestion(){
+  currentQuestion++;
+  if(currentQuestion<quizData.length){ loadQuestion(); }
+  else{ showResult(); }
+}
+
+function getRanking(score){
+  const percent=(score/quizData.length)*100;
+  if(percent>=80) return "🏆 Rank A (Excellent!)";
+  if(percent>=60) return "🥈 Rank B (Good Job!)";
+  return "🥉 Rank C (Keep Learning!)";
+}
+
+function showResult(){
+  questionEl.textContent="🎉 Quiz Finished!";
+  optionsEl.innerHTML="";
+  progressBar.style.width="100%";
+  alertBox.innerHTML="";
+  resultEl.innerHTML=`${player}, skor kamu: ${score}/${quizData.length}<br>${getRanking(score)}<br><br><button onclick='location.reload()'>Done</button>`;
+}
+</script>
+
+</body>
+</html>
